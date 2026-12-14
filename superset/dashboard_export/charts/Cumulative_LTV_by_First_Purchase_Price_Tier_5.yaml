@@ -1,0 +1,76 @@
+slice_name: Cumulative LTV by First Purchase Price Tier
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  datasource: 3__table
+  viz_type: echarts_timeseries_line
+  x_axis: month_number
+  time_grain_sqla: P1D
+  x_axis_sort_asc: true
+  x_axis_sort_series: name
+  x_axis_sort_series_ascending: true
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(cumulative_revenue) / SUM(cohort_size)
+    column: null
+    aggregate: null
+    datasourceWarning: false
+    hasCustomLabel: false
+    label: SUM(cumulative_revenue) / SUM(cohort_size)
+    optionName: metric_w29phh6qwe_9511hilyldm
+  groupby:
+  - first_purchase_price_tier
+  adhoc_filters:
+  - clause: WHERE
+    subject: cohort_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  order_desc: true
+  row_limit: 10000
+  truncate_metric: true
+  show_empty_columns: true
+  comparison_type: values
+  annotation_layers: []
+  forecastPeriods: 10
+  forecastInterval: 0.8
+  x_axis_title_margin: 15
+  y_axis_title_margin: 15
+  y_axis_title_position: Left
+  sort_series_type: sum
+  color_scheme: supersetColors
+  seriesType: line
+  only_total: true
+  opacity: 0.2
+  markerSize: 6
+  show_legend: true
+  legendType: scroll
+  legendOrientation: top
+  x_axis_time_format: smart_date
+  rich_tooltip: true
+  tooltipTimeFormat: smart_date
+  y_axis_format: SMART_NUMBER
+  truncateXAxis: true
+  y_axis_bounds:
+  - null
+  - null
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: '{"datasource":{"id":3,"type":"table"},"force":false,"queries":[{"filters":[{"col":"cohort_month","op":"TEMPORAL_RANGE","val":"No
+  filter"}],"extras":{"time_grain_sqla":"P1D","having":"","where":""},"applied_time_extras":{},"columns":[{"timeGrain":"P1D","columnType":"BASE_AXIS","sqlExpression":"month_number","label":"month_number","expressionType":"SQL"},"first_purchase_price_tier"],"metrics":[{"expressionType":"SQL","sqlExpression":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","column":null,"aggregate":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","optionName":"metric_w29phh6qwe_9511hilyldm"}],"orderby":[[{"expressionType":"SQL","sqlExpression":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","column":null,"aggregate":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","optionName":"metric_w29phh6qwe_9511hilyldm"},false]],"annotation_layers":[],"row_limit":10000,"series_columns":["first_purchase_price_tier"],"series_limit":0,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{},"time_offsets":[],"post_processing":[{"operation":"pivot","options":{"index":["month_number"],"columns":["first_purchase_price_tier"],"aggregates":{"SUM(cumulative_revenue)
+  / SUM(cohort_size)":{"operator":"mean"}},"drop_missing_columns":false}},{"operation":"rename","options":{"columns":{"SUM(cumulative_revenue)
+  / SUM(cohort_size)":null},"level":0,"inplace":true}},{"operation":"flatten"}]}],"form_data":{"datasource":"3__table","viz_type":"echarts_timeseries_line","x_axis":"month_number","time_grain_sqla":"P1D","x_axis_sort_asc":true,"x_axis_sort_series":"name","x_axis_sort_series_ascending":true,"metrics":[{"expressionType":"SQL","sqlExpression":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","column":null,"aggregate":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(cumulative_revenue)
+  / SUM(cohort_size)","optionName":"metric_w29phh6qwe_9511hilyldm"}],"groupby":["first_purchase_price_tier"],"adhoc_filters":[{"clause":"WHERE","subject":"cohort_month","operator":"TEMPORAL_RANGE","comparator":"No
+  filter","expressionType":"SIMPLE"}],"order_desc":true,"row_limit":10000,"truncate_metric":true,"show_empty_columns":true,"comparison_type":"values","annotation_layers":[],"forecastPeriods":10,"forecastInterval":0.8,"x_axis_title_margin":15,"y_axis_title_margin":15,"y_axis_title_position":"Left","sort_series_type":"sum","color_scheme":"supersetColors","seriesType":"line","only_total":true,"opacity":0.2,"markerSize":6,"show_legend":true,"legendType":"scroll","legendOrientation":"top","x_axis_time_format":"smart_date","rich_tooltip":true,"tooltipTimeFormat":"smart_date","y_axis_format":"SMART_NUMBER","truncateXAxis":true,"y_axis_bounds":[null,null],"extra_form_data":{},"dashboards":[1],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+cache_timeout: null
+uuid: a57ab187-1e9d-4171-9aba-392df3f761b4
+version: 1.0.0
+dataset_uuid: d2638510-adc1-4933-9b89-1305be03dd17

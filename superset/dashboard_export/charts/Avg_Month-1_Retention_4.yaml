@@ -1,0 +1,53 @@
+slice_name: Avg Month-1 Retention
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  datasource: 3__table
+  viz_type: big_number_total
+  metric:
+    aggregate: null
+    column: null
+    datasourceWarning: false
+    expressionType: SQL
+    hasCustomLabel: false
+    label: SUM(active_buyers) / SUM(cohort_size)
+    optionName: metric_7ybr86hz7ar_u1nsmhpa04
+    sqlExpression: SUM(active_buyers) / SUM(cohort_size)
+  adhoc_filters:
+  - clause: WHERE
+    comparator: 1
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_u48yllr7du_9a6sycn2dje
+    isExtra: false
+    isNew: false
+    operator: ==
+    operatorId: EQUALS
+    sqlExpression: null
+    subject: month_number
+  - clause: WHERE
+    subject: cohort_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  header_font_size: 0.4
+  subheader_font_size: 0.15
+  y_axis_format: .2%
+  time_format: smart_date
+  conditional_formatting: []
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: '{"datasource":{"id":3,"type":"table"},"force":false,"queries":[{"filters":[{"col":"month_number","op":"==","val":1},{"col":"cohort_month","op":"TEMPORAL_RANGE","val":"No
+  filter"}],"extras":{"having":"","where":""},"applied_time_extras":{},"columns":[],"metrics":[{"aggregate":null,"column":null,"datasourceWarning":false,"expressionType":"SQL","hasCustomLabel":false,"label":"SUM(active_buyers)
+  / SUM(cohort_size)","optionName":"metric_7ybr86hz7ar_u1nsmhpa04","sqlExpression":"SUM(active_buyers)
+  / SUM(cohort_size)"}],"annotation_layers":[],"series_limit":0,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{}}],"form_data":{"datasource":"3__table","viz_type":"big_number_total","metric":{"aggregate":null,"column":null,"datasourceWarning":false,"expressionType":"SQL","hasCustomLabel":false,"label":"SUM(active_buyers)
+  / SUM(cohort_size)","optionName":"metric_7ybr86hz7ar_u1nsmhpa04","sqlExpression":"SUM(active_buyers)
+  / SUM(cohort_size)"},"adhoc_filters":[{"clause":"WHERE","comparator":1,"datasourceWarning":false,"expressionType":"SIMPLE","filterOptionName":"filter_u48yllr7du_9a6sycn2dje","isExtra":false,"isNew":false,"operator":"==","operatorId":"EQUALS","sqlExpression":null,"subject":"month_number"},{"clause":"WHERE","subject":"cohort_month","operator":"TEMPORAL_RANGE","comparator":"No
+  filter","expressionType":"SIMPLE"}],"header_font_size":0.4,"subheader_font_size":0.15,"y_axis_format":".2%","time_format":"smart_date","conditional_formatting":[],"extra_form_data":{},"dashboards":[1],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+cache_timeout: null
+uuid: 29bf75cb-13d6-4522-9747-e15b486ecbd7
+version: 1.0.0
+dataset_uuid: d2638510-adc1-4933-9b89-1305be03dd17

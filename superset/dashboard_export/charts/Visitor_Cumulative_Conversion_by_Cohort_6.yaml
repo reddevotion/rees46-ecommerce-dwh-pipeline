@@ -1,0 +1,72 @@
+slice_name: Visitor Cumulative Conversion by Cohort
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  datasource: 4__table
+  viz_type: echarts_timeseries_line
+  x_axis: month_number
+  xAxisForceCategorical: false
+  metrics:
+  - expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      changed_on: '2026-12-12T10:52:07.207352'
+      column_name: cumulative_conversion_rate
+      created_on: '2026-12-12T10:52:07.207351'
+      description: null
+      expression: null
+      extra: null
+      filterable: true
+      groupby: true
+      id: 33
+      is_active: true
+      is_dttm: false
+      python_date_format: null
+      type: FLOAT64
+      type_generic: 0
+      uuid: 34a3431a-46d3-48ab-a546-fac0c75d5074
+      verbose_name: null
+    aggregate: MAX
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: false
+    label: MAX(cumulative_conversion_rate)
+    optionName: metric_atbmc1lscm6_fftxd8pr0u
+  groupby:
+  - first_seen_month
+  adhoc_filters:
+  - clause: WHERE
+    subject: first_seen_month
+    operator: TEMPORAL_RANGE
+    comparator: No filter
+    expressionType: SIMPLE
+  limit: 10
+  row_limit: 10000
+  truncate_metric: true
+  show_empty_columns: true
+  annotation_layers: []
+  x_axis_title_margin: 15
+  y_axis_title_margin: 15
+  y_axis_title_position: Left
+  sort_series_type: sum
+  color_scheme: supersetColors
+  seriesType: line
+  show_legend: true
+  legendType: scroll
+  legendOrientation: top
+  x_axis_time_format: smart_date
+  rich_tooltip: true
+  tooltipTimeFormat: smart_date
+  y_axis_format: SMART_NUMBER
+  truncateXAxis: true
+  extra_form_data: {}
+  dashboards: []
+query_context: '{"datasource":{"id":4,"type":"table"},"force":false,"queries":[{"filters":[{"col":"first_seen_month","op":"TEMPORAL_RANGE","val":"No
+  filter"}],"extras":{"having":"","where":""},"applied_time_extras":{},"columns":[{"columnType":"BASE_AXIS","sqlExpression":"month_number","label":"month_number","expressionType":"SQL"},"first_seen_month"],"metrics":[{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T10:52:07.207352","column_name":"cumulative_conversion_rate","created_on":"2026-12-12T10:52:07.207351","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":33,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"FLOAT64","type_generic":0,"uuid":"34a3431a-46d3-48ab-a546-fac0c75d5074","verbose_name":null},"aggregate":"MAX","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"MAX(cumulative_conversion_rate)","optionName":"metric_atbmc1lscm6_fftxd8pr0u"}],"orderby":[[{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T10:52:07.207352","column_name":"cumulative_conversion_rate","created_on":"2026-12-12T10:52:07.207351","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":33,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"FLOAT64","type_generic":0,"uuid":"34a3431a-46d3-48ab-a546-fac0c75d5074","verbose_name":null},"aggregate":"MAX","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"MAX(cumulative_conversion_rate)","optionName":"metric_atbmc1lscm6_fftxd8pr0u"},false]],"annotation_layers":[],"row_limit":10000,"series_columns":["first_seen_month"],"series_limit":10,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{},"time_offsets":[],"post_processing":[{"operation":"pivot","options":{"index":["month_number"],"columns":["first_seen_month"],"aggregates":{"MAX(cumulative_conversion_rate)":{"operator":"mean"}},"drop_missing_columns":false}},{"operation":"rename","options":{"columns":{"MAX(cumulative_conversion_rate)":null},"level":0,"inplace":true}},{"operation":"flatten"}]}],"form_data":{"datasource":"4__table","viz_type":"echarts_timeseries_line","x_axis":"month_number","xAxisForceCategorical":false,"metrics":[{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T10:52:07.207352","column_name":"cumulative_conversion_rate","created_on":"2026-12-12T10:52:07.207351","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":33,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"FLOAT64","type_generic":0,"uuid":"34a3431a-46d3-48ab-a546-fac0c75d5074","verbose_name":null},"aggregate":"MAX","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"MAX(cumulative_conversion_rate)","optionName":"metric_atbmc1lscm6_fftxd8pr0u"}],"groupby":["first_seen_month"],"adhoc_filters":[{"clause":"WHERE","subject":"first_seen_month","operator":"TEMPORAL_RANGE","comparator":"No
+  filter","expressionType":"SIMPLE"}],"limit":10,"row_limit":10000,"truncate_metric":true,"show_empty_columns":true,"annotation_layers":[],"x_axis_title_margin":15,"y_axis_title_margin":15,"y_axis_title_position":"Left","sort_series_type":"sum","color_scheme":"supersetColors","seriesType":"line","show_legend":true,"legendType":"scroll","legendOrientation":"top","x_axis_time_format":"smart_date","rich_tooltip":true,"tooltipTimeFormat":"smart_date","y_axis_format":"SMART_NUMBER","truncateXAxis":true,"extra_form_data":{},"dashboards":[],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+cache_timeout: null
+uuid: a56c3815-69cd-4d37-a5cd-20bb53f2c761
+version: 1.0.0
+dataset_uuid: 3cdeb6c0-a41c-4c29-8cb7-da2bcfc832c0

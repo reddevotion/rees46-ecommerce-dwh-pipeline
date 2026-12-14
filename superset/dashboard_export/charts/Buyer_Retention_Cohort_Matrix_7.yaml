@@ -1,0 +1,82 @@
+slice_name: Buyer Retention Cohort Matrix (%)
+description: null
+certified_by: null
+certification_details: null
+viz_type: pivot_table_v2
+params:
+  datasource: 3__table
+  viz_type: pivot_table_v2
+  slice_id: 7
+  groupbyColumns:
+  - month_number
+  groupbyRows:
+  - cohort_month
+  time_grain_sqla: P1M
+  temporal_columns_lookup:
+    cohort_month: true
+  metrics:
+  - aggregate: null
+    column: null
+    datasourceWarning: false
+    expressionType: SQL
+    hasCustomLabel: true
+    label: Buyer Retention
+    optionName: metric_lof4r0ew4ek_f3yu51pbmip
+    sqlExpression: SUM(active_buyers) / SUM(cohort_size)
+  metricsLayout: COLUMNS
+  adhoc_filters:
+  - clause: WHERE
+    comparator: No filter
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_tevfk0x6q6d_ox950x8lefj
+    isExtra: false
+    isNew: false
+    operator: TEMPORAL_RANGE
+    sqlExpression: null
+    subject: cohort_month
+  - clause: WHERE
+    comparator:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    datasourceWarning: false
+    expressionType: SIMPLE
+    filterOptionName: filter_nkbxjq0m2ln_joeixzd1h7l
+    isExtra: false
+    isNew: false
+    operator: IN
+    operatorId: IN
+    sqlExpression: null
+    subject: month_number
+  row_limit: 10000
+  order_desc: true
+  aggregateFunction: Sum
+  valueFormat: .2%
+  date_format: smart_date
+  rowOrder: key_a_to_z
+  colOrder: key_a_to_z
+  conditional_formatting:
+  - colorScheme: '#ACE1C4'
+    column: Buyer Retention
+    operator: None
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: '{"datasource":{"id":3,"type":"table"},"force":false,"queries":[{"filters":[{"col":"cohort_month","op":"TEMPORAL_RANGE","val":"No
+  filter"},{"col":"month_number","op":"IN","val":[1,2,3,4,5,6]}],"extras":{"time_grain_sqla":"P1M","having":"","where":""},"applied_time_extras":{},"columns":["month_number",{"timeGrain":"P1M","columnType":"BASE_AXIS","sqlExpression":"cohort_month","label":"cohort_month","expressionType":"SQL"}],"metrics":[{"aggregate":null,"column":null,"datasourceWarning":false,"expressionType":"SQL","hasCustomLabel":true,"label":"Buyer
+  Retention","optionName":"metric_lof4r0ew4ek_f3yu51pbmip","sqlExpression":"SUM(active_buyers)
+  / SUM(cohort_size)"}],"orderby":[[{"aggregate":null,"column":null,"datasourceWarning":false,"expressionType":"SQL","hasCustomLabel":true,"label":"Buyer
+  Retention","optionName":"metric_lof4r0ew4ek_f3yu51pbmip","sqlExpression":"SUM(active_buyers)
+  / SUM(cohort_size)"},false]],"annotation_layers":[],"row_limit":10000,"series_limit":0,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{}}],"form_data":{"datasource":"3__table","viz_type":"pivot_table_v2","slice_id":7,"groupbyColumns":["month_number"],"groupbyRows":["cohort_month"],"time_grain_sqla":"P1M","temporal_columns_lookup":{"cohort_month":true},"metrics":[{"aggregate":null,"column":null,"datasourceWarning":false,"expressionType":"SQL","hasCustomLabel":true,"label":"Buyer
+  Retention","optionName":"metric_lof4r0ew4ek_f3yu51pbmip","sqlExpression":"SUM(active_buyers)
+  / SUM(cohort_size)"}],"metricsLayout":"COLUMNS","adhoc_filters":[{"clause":"WHERE","comparator":"No
+  filter","datasourceWarning":false,"expressionType":"SIMPLE","filterOptionName":"filter_tevfk0x6q6d_ox950x8lefj","isExtra":false,"isNew":false,"operator":"TEMPORAL_RANGE","sqlExpression":null,"subject":"cohort_month"},{"clause":"WHERE","comparator":[1,2,3,4,5,6],"datasourceWarning":false,"expressionType":"SIMPLE","filterOptionName":"filter_nkbxjq0m2ln_joeixzd1h7l","isExtra":false,"isNew":false,"operator":"IN","operatorId":"IN","sqlExpression":null,"subject":"month_number"}],"row_limit":10000,"order_desc":true,"aggregateFunction":"Sum","valueFormat":".2%","date_format":"smart_date","rowOrder":"key_a_to_z","colOrder":"key_a_to_z","conditional_formatting":[{"colorScheme":"#ACE1C4","column":"Buyer
+  Retention","operator":"None"}],"extra_form_data":{},"dashboards":[1],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+cache_timeout: null
+uuid: bfa7e719-3903-4754-acde-a39bb64f77b6
+version: 1.0.0
+dataset_uuid: d2638510-adc1-4933-9b89-1305be03dd17

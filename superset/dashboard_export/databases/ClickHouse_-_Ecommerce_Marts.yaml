@@ -1,0 +1,13 @@
+database_name: ClickHouse - Ecommerce Marts
+sqlalchemy_uri: clickhousedb+connect://default@clickhouse:8123/dm
+cache_timeout: 1
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+allow_file_upload: false
+extra:
+  allows_virtual_table_explore: true
+uuid: af274aee-48fd-477d-8a20-46562f75900e
+version: 1.0.0

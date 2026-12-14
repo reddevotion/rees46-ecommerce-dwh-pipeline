@@ -1,0 +1,55 @@
+slice_name: Conversion funnel
+description: null
+certified_by: null
+certification_details: null
+viz_type: funnel
+params:
+  datasource: 5__table
+  viz_type: funnel
+  groupby:
+  - stage
+  metric:
+    expressionType: SIMPLE
+    column:
+      advanced_data_type: null
+      changed_on: '2026-12-12T13:54:50.881675'
+      column_name: users
+      created_on: '2026-12-12T13:54:50.881673'
+      description: null
+      expression: null
+      extra: null
+      filterable: true
+      groupby: true
+      id: 35
+      is_active: true
+      is_dttm: false
+      python_date_format: null
+      type: UInt64
+      type_generic: 0
+      uuid: 1a960ef8-7340-4d5f-b81f-1779fd7511dc
+      verbose_name: null
+    aggregate: SUM
+    sqlExpression: null
+    datasourceWarning: false
+    hasCustomLabel: false
+    label: SUM(users)
+    optionName: metric_8bwbydjpmps_a5p72vdzbro
+  adhoc_filters: []
+  row_limit: 10
+  sort_by_metric: true
+  percent_calculation_type: first_step
+  color_scheme: supersetColors
+  show_legend: true
+  legendOrientation: top
+  tooltip_label_type: 5
+  number_format: SMART_NUMBER
+  show_labels: true
+  show_tooltip_labels: true
+  extra_form_data: {}
+  dashboards:
+  - 1
+query_context: '{"datasource":{"id":5,"type":"table"},"force":false,"queries":[{"filters":[],"extras":{"having":"","where":""},"applied_time_extras":{},"columns":["stage"],"metrics":[{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T13:54:50.881675","column_name":"users","created_on":"2026-12-12T13:54:50.881673","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":35,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"UInt64","type_generic":0,"uuid":"1a960ef8-7340-4d5f-b81f-1779fd7511dc","verbose_name":null},"aggregate":"SUM","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(users)","optionName":"metric_8bwbydjpmps_a5p72vdzbro"}],"orderby":[[{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T13:54:50.881675","column_name":"users","created_on":"2026-12-12T13:54:50.881673","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":35,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"UInt64","type_generic":0,"uuid":"1a960ef8-7340-4d5f-b81f-1779fd7511dc","verbose_name":null},"aggregate":"SUM","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(users)","optionName":"metric_8bwbydjpmps_a5p72vdzbro"},false]],"annotation_layers":[],"row_limit":10,"series_limit":0,"order_desc":true,"url_params":{},"custom_params":{},"custom_form_data":{}}],"form_data":{"datasource":"5__table","viz_type":"funnel","groupby":["stage"],"metric":{"expressionType":"SIMPLE","column":{"advanced_data_type":null,"changed_on":"2026-12-12T13:54:50.881675","column_name":"users","created_on":"2026-12-12T13:54:50.881673","description":null,"expression":null,"extra":null,"filterable":true,"groupby":true,"id":35,"is_active":true,"is_dttm":false,"python_date_format":null,"type":"UInt64","type_generic":0,"uuid":"1a960ef8-7340-4d5f-b81f-1779fd7511dc","verbose_name":null},"aggregate":"SUM","sqlExpression":null,"datasourceWarning":false,"hasCustomLabel":false,"label":"SUM(users)","optionName":"metric_8bwbydjpmps_a5p72vdzbro"},"adhoc_filters":[],"row_limit":10,"sort_by_metric":true,"percent_calculation_type":"first_step","color_scheme":"supersetColors","show_legend":true,"legendOrientation":"top","tooltip_label_type":5,"number_format":"SMART_NUMBER","show_labels":true,"show_tooltip_labels":true,"extra_form_data":{},"dashboards":[1],"force":false,"result_format":"json","result_type":"full"},"result_format":"json","result_type":"full"}'
+cache_timeout: null
+uuid: 497cc921-fa87-40b7-90dd-51628f4e2235
+version: 1.0.0
+dataset_uuid: bd204b96-e20b-458e-ae19-7a04d8e6b18b

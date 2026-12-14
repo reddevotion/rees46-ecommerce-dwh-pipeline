@@ -1,0 +1,35 @@
+version: 2
+
+macros:
+  - name: get_rejection_reasons
+    description: "Evaluates staging data quality rules on raw event fields and returns a ClickHouse array of triggered rejection reason codes (empty array if valid)"
+
+  - name: generate_schema_name
+    description: "Overrides dbt's default schema naming behavior to use the exact custom schema name when configured, falling back to target.schema"
+    arguments:
+      - name: custom_schema_name
+        type: string
+        description: "Explicit schema name configured on the model or resource (if any)"
+      - name: node
+        type: any
+        description: "dbt manifest node metadata object"
+
+  - name: filter_target_month
+    description: "Appends an incremental partition filter to a WHERE clause, filtering by var('target_yyyymm') if provided or excluding already-loaded YYYYMM partitions when running incrementally"
+    arguments:
+      - name: source_col
+        type: string
+        description: "Timestamp or date column in the upstream source table (defaults to 'event_time')"
+      - name: target_col
+        type: string
+        description: "Timestamp or date column in the destination table {{ this }} (defaults to source_col if omitted)"
+
+  - name: parse_category_levels
+    description: "Generates ClickHouse SQL expressions to extract and normalize hierarchical category levels from a split category array, replacing empty strings with 'unknown'"
+    arguments:
+      - name: array_col
+        type: string
+        description: "Name of the ClickHouse Array(String) expression containing split category segments (defaults to 'cats')"
+      - name: max_levels
+        type: integer
+        description: "Number of category hierarchy levels to extract, generating category_l1 through category_lN (defaults to 4)"

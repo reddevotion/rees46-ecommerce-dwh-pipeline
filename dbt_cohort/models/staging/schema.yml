@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: stg_events
+    description: "Cleaned and deduplicated marketplace user events with parsed product category hierarchy"
+    columns:
+      - name: event_time
+        description: "UTC timestamp when the user event occurred"
+        tests:
+          - not_null
+      - name: event_date
+        description: "UTC calendar date of the event"
+        tests:
+          - not_null
+      - name: event_month
+        description: "First day of the event month"
+        tests:
+          - not_null
+      - name: event_type
+        description: "Type of user action (view, cart, purchase, or remove_from_cart)"
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ 'view', 'cart', 'purchase', 'remove_from_cart' ]
+      - name: product_id
+        description: "Unique identifier of the product"
+        tests:
+          - not_null
+      - name: category_id
+        description: "Numeric identifier of the product category"
+        tests:
+          - not_null
+      - name: category_l1
+        description: "Top-level product category parsed from category_code ('unknown' if empty)"
+        tests:
+          - not_null
+      - name: category_l2
+        description: "Second-level product subcategory parsed from category_code ('unknown' if empty)"
+        tests:
+          - not_null
+      - name: category_l3
+        description: "Third-level product subcategory parsed from category_code ('unknown' if empty)"
+        tests:
+          - not_null
+      - name: category_l4
+        description: "Fourth-level product subcategory parsed from category_code ('unknown' if empty)"
+        tests:
+          - not_null
+      - name: brand
+        description: "Normalized product brand name ('unknown' if empty)"
+        tests:
+          - not_null
+      - name: price
+        description: "Product price at the time of the event (guaranteed > 0)"
+        tests:
+          - not_null
+      - name: user_id
+        description: "Unique identifier of the marketplace user (guaranteed > 0)"
+        tests:
+          - not_null
+      - name: user_session
+        description: "User session UUID string (guaranteed non-empty)"
+        tests:
+          - not_null
+
+  - name: stg_events_quarantine
+    description: "Invalid raw marketplace events rejected by staging data quality rules, tagged with rejection reasons"
+    columns:
+      - name: event_time
+        description: "UTC timestamp of the rejected event"
+        tests:
+          - not_null
+      - name: event_type
+        description: "Raw event_type string from source logs"
+      - name: product_id
+        description: "Raw product identifier (may be 0 for invalid records)"
+        tests:
+          - not_null
+      - name: category_id
+        description: "Raw numeric category identifier"
+        tests:
+          - not_null
+      - name: category_code
+        description: "Raw dot-separated product category path"
+      - name: brand
+        description: "Raw product brand string"
+      - name: price
+        description: "Raw product price (may be <= 0 for invalid records)"
+        tests:
+          - not_null
+      - name: user_id
+        description: "Raw user identifier (may be 0 for invalid records)"
+        tests:
+          - not_null
+      - name: user_session
+        description: "Raw user session string (may be empty for invalid records)"
+      - name: rejection_reasons
+        description: "Array of data quality rule codes triggered by the record"
+        tests:
+          - not_null
+      - name: quarantined_at
+        description: "UTC timestamp when the record was routed to quarantine"
+        tests:
+          - not_null

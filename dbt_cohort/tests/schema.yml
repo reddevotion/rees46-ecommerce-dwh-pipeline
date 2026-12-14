@@ -1,0 +1,14 @@
+version: 2
+
+data_tests:
+  - name: assert_pipeline_dq_thresholds
+    description: "Validates raw-to-staging row reconciliation and verifies that quarantine and duplicate row rates remain within the 0.5% threshold"
+    config:
+      severity: error
+      tags: ["full_load"]
+
+  - name: assert_core_data_integrity
+    description: "Verifies core table population, complete 7-month partition continuity without gaps, absence of invalid event attributes, and no 1970-01-01 default dates in user profiles"
+    config:
+      severity: error
+      tags: ["full_load"]

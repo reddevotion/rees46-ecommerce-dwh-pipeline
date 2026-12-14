@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.idea/
+logs/
+dbt_cohort/logs/
+dbt_cohort/target/
+datasets/
+
+sql/*
+!sql/01_init_databases.sql
+!sql/02_create_raw_tables.sql
+!sql/03_load_raw_events.sql

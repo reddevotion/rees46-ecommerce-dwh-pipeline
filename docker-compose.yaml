@@ -1,0 +1,96 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: ch-ecommerce-analytics
+    ports:
+        - "8123:8123"
+        - "9000:9000"
+    environment:
+        - CLICKHOUSE_USER=default
+        - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    volumes:
+        - ./datasets:/var/lib/clickhouse/user_files
+        - ch_ecommerce_data:/var/lib/clickhouse
+    ulimits:
+        nofile:
+            soft: 262144
+            hard: 262144
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: pg-airflow-ecommerce-analytics
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg_airflow_superset_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  airflow:
+    build: .
+    container_name: airflow-ecommerce-analytics
+    depends_on:
+        postgres:
+            condition: service_healthy
+    ports:
+        - "8080:8080"
+    environment:
+      DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      PYTHONPATH: /opt/airflow
+      CLICKHOUSE_HOST: clickhouse
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./plugins:/opt/airflow/plugins
+      - ./datasets:/opt/airflow/datasets
+      - ./dbt_cohort:/opt/airflow/dbt_cohort
+      - ./sql:/opt/airflow/sql
+      - ./scripts:/opt/airflow/scripts
+    command: >
+       bash -c "airflow standalone"
+
+  superset:
+    build:
+      context: .
+      dockerfile: Dockerfile.superset
+    container_name: superset-ecommerce-analytics
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_started
+    ports:
+      - "8088:8088"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SUPERSET_SECRET_KEY: "portfolio_super_secret_key_change_me"
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py
+      - superset_home:/app/superset_home
+    mem_limit: 2g
+    command: >
+      bash -c "
+      python -c \"import os, psycopg2; conn = psycopg2.connect(host='postgres', user=os.environ['POSTGRES_USER'], password=os.environ['POSTGRES_PASSWORD'], dbname='postgres'); conn.autocommit = True; cur = conn.cursor(); cur.execute(\\\"SELECT 1 FROM pg_database WHERE datname='superset'\\\"); cur.fetchone() or cur.execute('CREATE DATABASE superset')\" &&
+      superset db upgrade &&
+      superset fab create-admin --username admin --firstname Admin --lastname User --email admin@example.com --password admin || true &&
+      superset init &&
+      gunicorn -w 2 -k gthread --threads 4 --timeout 120 -b 0.0.0.0:8088 'superset.app:create_app()'
+      "
+volumes:
+  ch_ecommerce_data:
+  pg_airflow_superset_data:
+  superset_home:
+
+

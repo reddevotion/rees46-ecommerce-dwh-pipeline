@@ -1,0 +1,12 @@
+dbt_cohort:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      host: "{{ env_var('CLICKHOUSE_HOST', 'clickhouse') }}"
+      port: "{{ env_var('CLICKHOUSE_PORT', 8123) | as_number }}"
+      user: "{{ env_var('CLICKHOUSE_USER', 'default') }}"
+      schema: core
+      secure: false
+      verify: false
+      threads: 4

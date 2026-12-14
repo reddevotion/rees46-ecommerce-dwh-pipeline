@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw marketplace user behavior logs covering 7 months (REES46)"
+    schema: raw
+    tables:
+      - name: events
+        description: "Raw view, cart, and purchase events (411.7M rows)"
+        columns:
+          - name: event_time
+            description: "UTC timestamp when the user event occurred"
+            tests:
+              - not_null
+          - name: event_type
+            description: "Raw type of user action (view, cart, purchase, or remove_from_cart)"
+          - name: product_id
+            description: "Numeric identifier of the product"
+            tests:
+              - not_null
+          - name: category_id
+            description: "Numeric identifier of the product category"
+            tests:
+              - not_null
+          - name: category_code
+            description: "Raw dot-separated product category hierarchy path"
+          - name: brand
+            description: "Raw product brand name"
+          - name: price
+            description: "Product price at the time of the event"
+            tests:
+              - not_null
+          - name: user_id
+            description: "Unique identifier of the marketplace user"
+            tests:
+              - not_null
+          - name: user_session
+            description: "User session UUID string"
+          - name: _source_file
+            description: "Name of the source CSV.gz archive from which the row was ingested"
+            tests:
+              - not_null

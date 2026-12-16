@@ -74,7 +74,7 @@ Because this is a local portfolio project rather than production infrastructure,
 rees46-ecommerce-dwh-pipeline/
 ├── dags/
 │   ├── ecommerce_staging_monthly.py  # Monthly download, ClickHouse load, staging dbt & Asset emit
-│   └── ecommerce-pipline.py          # Asset-triggered marts build & Superset API sync
+│   └── ecommerce_marts_build.py          # Asset-triggered marts build & Superset API sync
 ├── dbt_cohort/
 │   ├── macros/                       # DQ rules, schema naming, incremental & category macros
 │   ├── models/                       # staging/, intermediate/, marts/, sources.yml

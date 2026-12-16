@@ -6,7 +6,7 @@
 
 An end-to-end analytics engineering project processing **411M+ REES46 e-commerce events** (October 2019 – April 2020) into layered ClickHouse data marts for funnel conversion, cohort retention, cumulative LTV, and cross-category migration. Monthly ingestion and incremental staging run in **Apache Airflow 3**, triggering downstream **dbt** builds via an Airflow **Asset** (`clickhouse://core/events`) and syncing **Apache Superset** metadata and caches automatically.
 
-- **Dataset Scale:** **411M+** raw events (`2019-Oct` through `2020-Apr`) | **6,697,485** orders | **\$2.01B** total GMV
+- **Dataset Scale:** **411M+** raw events (`2019-Oct` through `2020-Apr`) | **6,697,485** purchase events (≈ **5.45M** unique purchase sessions) | **\$2.01B** total GMV
 - **BI Layer:** 3-tab interactive **Apache Superset** dashboard with scoped Native Filters (`Price Tier`, `Category (Funnel & Cross-Sell)`, `Date Range`)
 
 ### Key Findings
@@ -41,7 +41,7 @@ An end-to-end analytics engineering project processing **411M+ REES46 e-commerce
 ### Dashboard Previews
 
 #### Tab 1: Acquisition & Seasonality
-![Acquisition & Seasonality](images/tab1_aquisition.jpg)
+![Acquisition & Seasonality](images/tab1_acquisition.jpg)
 
 #### Tab 2: LTV & Price Segments
 ![LTV & Price Segments](images/tab2_ltv.jpg)
@@ -68,6 +68,10 @@ Because this is a local portfolio project rather than production infrastructure,
 2. **HTTP API (`urllib.request` on `:8123`) instead of `clickhouse-connect`:** Raw tasks only post SQL files (`01`–`03`) for server-side execution, so the standard library avoids extra client setup.
 3. **Direct Superset REST calls (`PUT /refresh` + `POST /cachekey/invalidate`):** Syncs columns and clears cache without a BI-as-code tool; default credentials and CSRF-exempt JWT work because it runs only on localhost.
 4. **Scoped DQ tests & Sankey prefixes:** Full-table `unique` tests are skipped on 411M+ rows in favor of `not_null`, `accepted_values`, and singular SQL assertions; `1st:` / `2nd:` prefixes avoid ECharts Sankey cycle errors.
+5. **Data quality, quarantine & outlier audit:** Staging validates every raw row against `get_rejection_reasons()` (`invalid_price`, `invalid_user_id`, `invalid_product_id`, `empty_user_session`, `unknown_event_type`). Failing rows are not dropped but appended to `events_quarantine` together with their rejection reasons, and `core.events` is built only from valid rows with `SELECT DISTINCT` to remove duplicates. In the raw table, `714,465` of `411,709,736` rows (~0.17%) have a non-positive price; `core.events` contains none, and item prices there span `$0.13–$2,574.07`. Only `509` of `5.45M` purchase sessions exceed `$10k` (`194` exceed `20` items), so no ad-hoc outlier trimming is applied.
+6. **Purchase granularity (no `order_id`):** The raw REES46 logs have no `order_id`, so a basket of several items appears as several `purchase` rows. Counts built on rows (`orders_count`, the `purchases` step in `funnel_daily`) therefore measure purchased items: `6,697,485` purchase events vs. `5,449,934` unique purchase sessions (`(user_id, user_session)`), i.e. about 22.9% more. Total GMV, cumulative LTV, `active_buyers`, retention and category migration are not affected (`uniqExact(user_id)` / `DISTINCT`). For the same reason, GMV divided by purchase events (`$300.21`) is the average item price; per purchase session it is about `$368.8`.
+7. **Pipeline reconciliation test:** `assert_pipeline_dq_thresholds.sql` checks that `raw = quarantine + core + duplicates` and fails the dbt build if `core` or raw is empty, if the quarantine share exceeds 0.5% of raw rows, or if the implied duplicate count is negative or exceeds 0.5%.
+
 ### Repository Structure
 
 ```text

@@ -75,7 +75,7 @@
 rees46-ecommerce-dwh-pipeline/
 ├── dags/
 │   ├── ecommerce_staging_monthly.py  # Скачивание, загрузка в ClickHouse, staging dbt и Asset
-│   └── ecommerce-pipline.py          # Сборка витрин по Asset и обновление Superset API
+│   └── ecommerce_marts_build.py      # Сборка витрин по Asset и обновление Superset API
 ├── dbt_cohort/
 │   ├── macros/                       # DQ-правила, схемы, инкрементальные и категорийные макросы
 │   ├── models/                       # staging/, intermediate/, marts/, sources.yml

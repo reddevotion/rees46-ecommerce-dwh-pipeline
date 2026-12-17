@@ -90,7 +90,7 @@ rees46-ecommerce-dwh-pipeline/
 ├── dbt_cohort/
 │   ├── macros/                       # DQ-правила, схемы, инкрементальные и категорийные макросы
 │   ├── models/                       # staging/, intermediate/, marts/, sources.yml
-│   ├── tests/                        # assert_core_data_integrity.sql, assert_pipeline_dq_thresholds.sql
+│   ├── tests/                        # assert_core_data_integrity.sql, assert_int_user_profiles_integrity.sql, assert_pipeline_dq_thresholds.sql
 │   ├── dbt_project.yml
 │   └── profiles.yml
 ├── plugins/                          # Общие утилиты Airflow (монтируются только для чтения)
@@ -143,7 +143,10 @@ rees46-ecommerce-dwh-pipeline/
    AIRFLOW_FERNET_KEY=change_me_32_byte_url_safe_base64_key
    AIRFLOW_API_SECRET_KEY=change_me_random_secret_key
    AIRFLOW_ADMIN_PASSWORD=admin
-
+   ```
+   Ключи генерируются локально:
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"  
    ```
    Необязательные: `AIRFLOW_UID`, `AIRFLOW_PORT`, `SUPERSET_PORT`, `CLICKHOUSE_HTTP_PORT`, `CLICKHOUSE_TCP_PORT`.
 2. **Соберите и запустите стек** (первая сборка устанавливает Cosmos и виртуальное окружение dbt):

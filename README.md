@@ -85,11 +85,11 @@ Because this is a local portfolio project rather than production infrastructure,
 rees46-ecommerce-dwh-pipeline/
 ├── dags/
 │   ├── ecommerce_staging_monthly.py  # Monthly download, ClickHouse load, staging dbt & Asset emit
-│   └── ecommerce_marts_build.py      # Asset-triggered marts build & Superset API sync
+│   └── ecommerce_marts_build.py      # Asset-triggered Cosmos marts build, DQ checks & Superset API sync
 ├── dbt_cohort/
 │   ├── macros/                       # DQ rules, schema naming, incremental & category macros
 │   ├── models/                       # staging/, intermediate/, marts/, sources.yml
-│   ├── tests/                        # assert_core_data_integrity.sql, assert_pipeline_dq_thresholds.sql
+│   ├── tests/                        # assert_core_data_integrity.sql, assert_int_user_profiles_integrity.sql, assert_pipeline_dq_thresholds.sql
 │   ├── dbt_project.yml
 │   └── profiles.yml
 ├── plugins/                          # Shared Airflow utilities (mounted read-only)
@@ -143,6 +143,10 @@ rees46-ecommerce-dwh-pipeline/
    AIRFLOW_API_SECRET_KEY=change_me_random_secret_key
    AIRFLOW_ADMIN_PASSWORD=admin
 
+   ```
+   Keys are generated locally:
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
    ```
    Optional variables: `AIRFLOW_UID`, `AIRFLOW_PORT`, `SUPERSET_PORT`, `CLICKHOUSE_HTTP_PORT`, `CLICKHOUSE_TCP_PORT`.
 2. **Build and start the stack** (the first build installs Astronomer Cosmos and the isolated dbt virtualenv):

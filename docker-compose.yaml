@@ -1,0 +1,240 @@
+x-airflow-common: &airflow-common
+  build: .
+  image: rees46-airflow:3.4.0-cosmos
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@postgres:5432/${AIRFLOW_DB_NAME}
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__ENABLE_XCOM_PICKLING: "false"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY}
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/logs/simple_auth_manager_passwords.json
+    AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    PYTHONPATH: /opt/airflow
+    CLICKHOUSE_HOST: clickhouse
+    CLICKHOUSE_PORT: "8123"
+    CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    DBT_PROFILES_DIR: /opt/airflow/dbt_cohort
+    DBT_TARGET_PATH: /opt/airflow/logs/dbt/target
+    DBT_LOG_PATH: /opt/airflow/logs/dbt/logs
+    SUPERSET_URL: http://superset:8088
+    SUPERSET_USER: ${SUPERSET_USER}
+    SUPERSET_PASSWORD: ${SUPERSET_PASSWORD}
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_API_SECRET_KEY}
+  volumes:
+    - ./dags:/opt/airflow/dags:ro,z
+    - ./plugins:/opt/airflow/plugins:ro,z
+    - ./dbt_cohort:/opt/airflow/dbt_cohort:ro,z
+    - ./sql:/opt/airflow/sql:ro,z
+    - ./scripts:/opt/airflow/scripts:ro,z
+    - ./datasets:/opt/airflow/datasets:z
+    - airflow-logs-volume:/opt/airflow/logs
+  depends_on:
+    &airflow-common-depends-on
+    postgres:
+      condition: service_healthy
+    clickhouse:
+      condition: service_healthy
+  networks: [backend]
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.67.13@sha256:a7433e771c6901904613a4a7d5c125319afea8eba2c6aa8665f0bcd10df70b6f
+    hostname: clickhouse
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: Etc/UTC
+    ports:
+        - "127.0.0.1:${CLICKHOUSE_HTTP_PORT:-8123}:8123"
+        - "127.0.0.1:${CLICKHOUSE_TCP_PORT:-9000}:9000"
+    volumes:
+      - ./datasets:/var/lib/clickhouse/user_files:ro,z
+      - ch-ecommerce-data:/var/lib/clickhouse
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping >/dev/null" ]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+    restart: unless-stopped
+    networks: [ backend ]
+
+  postgres:
+    image: postgres:16.16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      AIRFLOW_DB_NAME: ${AIRFLOW_DB_NAME}
+      AIRFLOW_DB_USER: ${AIRFLOW_DB_USER}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      SUPERSET_DB_NAME: ${SUPERSET_DB_NAME}
+      SUPERSET_DB_USER: ${SUPERSET_DB_USER}
+      SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD}
+    volumes:
+      - pg-metadata-volume:/var/lib/postgresql/data
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    networks: [ backend ]
+
+  airflow-init:
+    <<: *airflow-common
+    command:
+      - bash
+      - -c
+      - |
+        set -euo pipefail
+        mkdir -p /opt/airflow/logs/dbt/target /opt/airflow/logs/dbt/logs
+        python -c 'import json, os; open(os.environ["AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE"], "w").write(json.dumps({"admin": os.environ["AIRFLOW_ADMIN_PASSWORD"]}))'
+        airflow db migrate
+        /opt/airflow/dbt_venv/bin/dbt parse --project-dir /opt/airflow/dbt_cohort --profiles-dir /opt/airflow/dbt_cohort
+    restart: "no"
+
+  airflow-api-server:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:${AIRFLOW_PORT:-8080}:8080"
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://127.0.0.1:8080/api/v2/monitor/health" ]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      retries: 20
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://127.0.0.1:8974/health" ]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 20
+    restart: unless-stopped
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  superset-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.superset
+    image: rees46-superset:local
+    environment: &superset-env
+      POSTGRES_USER: ${SUPERSET_DB_USER}
+      POSTGRES_PASSWORD: ${SUPERSET_DB_PASSWORD}
+      DATABASE_DB: ${SUPERSET_DB_NAME}
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USER: ${SUPERSET_DB_USER}
+      DATABASE_PASSWORD: ${SUPERSET_DB_PASSWORD}
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      SUPERSET_USER: ${SUPERSET_USER}
+      SUPERSET_PASSWORD: ${SUPERSET_PASSWORD}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py:ro,z
+      - ./superset/dashboard_export:/app/dashboard_export:ro,z
+      - ./scripts/superset_init.sh:/app/superset_init.sh:ro,z
+      - superset-home:/app/superset_home
+    command: bash /app/superset_init.sh
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    restart: "no"
+    networks: [ backend ]
+
+  superset:
+    build:
+      context: .
+      dockerfile: Dockerfile.superset
+    image: rees46-superset:local
+    environment: *superset-env
+    ports:
+      - "127.0.0.1:${SUPERSET_PORT:-8088}:8088"
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py:ro,z
+      - superset-home:/app/superset_home
+    mem_limit: 2g
+    command: gunicorn -w 2 -k gthread --threads 4 --timeout 120 -b 0.0.0.0:8088 "superset.app:create_app()"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      superset-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://127.0.0.1:8088/health" ]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 20
+    restart: unless-stopped
+    networks: [ backend ]
+
+  dbt:
+    profiles: [ dbt-cli ]
+    build: update
+    image: rees46-airflow:3.4.0-cosmos
+    user: "${AIRFLOW_UID:-50000}:0"
+    entrypoint: [ "/opt/airflow/dbt_venv/bin/dbt" ]
+    command: [ "--version" ]
+    working_dir: /opt/airflow/dbt_cohort
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      DBT_PROFILES_DIR: /opt/airflow/dbt_cohort
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+    volumes:
+      - ./dbt_cohort:/opt/airflow/dbt_cohort:ro,z
+    restart: "no"
+    networks: [ backend ]
+
+volumes:
+  ch-ecommerce-data:
+  pg-metadata-volume:
+  airflow-logs-volume:
+  superset-home:
+
+networks:
+  backend:

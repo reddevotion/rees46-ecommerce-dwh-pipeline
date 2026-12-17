@@ -4,7 +4,10 @@
         engine='MergeTree()',
         partition_by='toYYYYMM(event_time)',
         order_by='(event_type, event_month, category_l1, user_id)',
-        incremental_strategy='append'
+        incremental_strategy='append',
+        pre_hook=[
+            "{% if is_incremental() %}ALTER TABLE {{ this }} DROP PARTITION '{{ var(\"target_yyyymm\") }}'{% endif %}"
+        ],
     )
 }}
 

@@ -5,7 +5,8 @@ dbt_cohort:
       type: clickhouse
       host: "{{ env_var('CLICKHOUSE_HOST', 'clickhouse') }}"
       port: "{{ env_var('CLICKHOUSE_PORT', 8123) | as_number }}"
-      user: "{{ env_var('CLICKHOUSE_USER', 'default') }}"
+      user: "{{ env_var('CLICKHOUSE_USER') }}"
+      password: "{{ env_var('CLICKHOUSE_PASSWORD') }}"
       schema: core
       secure: false
       verify: false

@@ -6,7 +6,7 @@
 
 An end-to-end data engineering and analytics project built on **411M+ REES46 events** (October 2019 — April 2020). The pipeline builds data mart layers in **ClickHouse** for funnel analysis, cohort retention, cumulative LTV, and cross-category migration. Monthly ingestion and incremental staging are orchestrated in **Apache Airflow 3**, trigger downstream **dbt** mart builds via an **Asset** (`clickhouse://core/events`) and **Astronomer Cosmos** (separate `run` and `test` tasks per model), and automatically refresh **Apache Superset** metadata and cache.
 
-- **Data scale:** **411M+** raw events (`2019-Oct` — `2020-Apr`) | **6,697,485** purchase events (≈ **5.45M** unique purchase sessions) | **$2.01B** total GMV
+- **Data scale:** **411M+** raw events (`2019-Oct` — `2020-Apr`) | **6,656,911** purchase events (≈ **5.45M** unique purchase sessions) | **$2.00B** total GMV
 - **BI layer:** interactive 3-tab **Apache Superset** dashboard with automatic startup import and configured Native Filters (`Price Tier`, `Category (Funnel & Cross-Sell)`, `Date Range`)
 
 ### Key Findings
